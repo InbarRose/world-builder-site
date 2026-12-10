@@ -840,6 +840,17 @@ describe('MapCanvas Component', () => {
 
   it('Phase 67: provides collapsible searchable Map Asset Inventory and directly clickable Region Banners & River badges', () => {
     const baseMap = createInitialMap(6, 5)
+    // Normalize all tiles to bare plains so random starter mountains never merge with (3,2)
+    for (const id of Object.keys(baseMap.tiles)) {
+      baseMap.tiles[id] = {
+        ...baseMap.tiles[id],
+        domain: 'land',
+        terrain: 'plains',
+        relief: 'none',
+        flora: 'none',
+        hasRiver: false,
+      }
+    }
     baseMap.tiles['2,2'] = {
       ...baseMap.tiles['2,2'],
       domain: 'land',
