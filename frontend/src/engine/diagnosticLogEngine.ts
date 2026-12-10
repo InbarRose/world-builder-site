@@ -8,6 +8,10 @@
 
 import { serializeWorldForExport } from './storageService'
 import { WorldState } from './types'
+import {
+  formatVersionManifestMarkdown,
+  getSystemVersionManifest,
+} from './versionManifest'
 
 export const GITHUB_REPO_URL = 'https://github.com/InbarRose/world-builder-site'
 export const MAX_DIAGNOSTIC_LOGS = 40
@@ -27,7 +31,16 @@ export interface DiagnosticEnvironment {
 }
 
 const logBuffer: DiagnosticLogEntry[] = []
+type DiagnosticErrorListener = (entry: DiagnosticLogEntry) => void
+const uncaughtErrorListeners = new Set<DiagnosticErrorListener>()
 let listenersInstalled = false
+
+export function subscribeDiagnosticErrors(listener: DiagnosticErrorListener): () => void {
+  uncaughtErrorListeners.add(listener)
+  return () => {
+    uncaughtErrorListeners.delete(listener)
+  }
+}
 
 function formatArg(arg: unknown): string {
   if (arg instanceof Error) {
@@ -47,13 +60,23 @@ export function pushDiagnosticLog(
 ): void {
   const clean = message.trim().slice(0, 400)
   if (!clean) return
-  logBuffer.push({
+  const entry: DiagnosticLogEntry = {
     timestamp: new Date().toISOString(),
     level,
     message: clean,
-  })
+  }
+  logBuffer.push(entry)
   if (logBuffer.length > MAX_DIAGNOSTIC_LOGS) {
     logBuffer.splice(0, logBuffer.length - MAX_DIAGNOSTIC_LOGS)
+  }
+  if (level === 'uncaught') {
+    for (const listener of uncaughtErrorListeners) {
+      try {
+        listener(entry)
+      } catch {
+        // Never allow toast/listener failures to cascade
+      }
+    }
   }
 }
 
@@ -123,6 +146,8 @@ export function buildDiagnosticMarkdown(options: {
   const env = collectEnvironmentInfo()
   const logs = getDiagnosticLogs().slice(-(options.maxLogs ?? 12))
   const lines: string[] = [
+    formatVersionManifestMarkdown(),
+    '',
     '### Environment Diagnostics',
     `- **Route:** \`${env.url}\``,
     `- **Viewport:** \`${env.viewport}\``,
@@ -230,9 +255,30 @@ export function buildDebugBundleJson(world?: WorldState | null): string {
   const bundle = {
     schema: 'world-builder-debug-bundle-v1',
     exportedAt: new Date().toISOString(),
+    versions: getSystemVersionManifest(),
     environment: collectEnvironmentInfo(),
     diagnosticLogs: getDiagnosticLogs(),
     world: world ? JSON.parse(serializeWorldForExport(world, false)) : null,
   }
   return JSON.stringify(bundle, null, 2)
+}
+
+export function downloadDebugBundle(
+  world?: WorldState | null,
+  filenamePrefix?: string
+): void {
+  const json = buildDebugBundleJson(world)
+  const blob = new Blob([json], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const slug = (filenamePrefix || world?.name || 'world-builder')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${slug || 'world-builder'}-debug-bundle.json`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }

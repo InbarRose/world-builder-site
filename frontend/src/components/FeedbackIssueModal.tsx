@@ -2,33 +2,38 @@ import { useEffect, useState } from 'react'
 import { Bug, Check, Copy, Download, ExternalLink, Lightbulb, X } from 'lucide-react'
 import {
   GITHUB_REPO_URL,
-  buildDebugBundleJson,
   buildDiagnosticMarkdown,
   buildGitHubIssueUrl,
+  downloadDebugBundle,
   getDiagnosticLogs,
 } from '../engine/diagnosticLogEngine'
+import { formatShortBuildBadge } from '../engine/versionManifest'
 import { WorldState } from '../engine/types'
 
 interface FeedbackIssueModalProps {
   isOpen: boolean
   world?: WorldState | null
   initialKind?: 'bug' | 'feature'
+  initialTitle?: string
+  initialDescription?: string
   onClose: () => void
 }
 
 /**
- * Phase 68 (ADR-071): Simple, 1-click GitHub Issue, Feature Suggestion &
- * In-Game Bug Diagnostics modal with pre-filled templates and portable Debug Bundle export.
+ * Phase 68–69 (ADR-071 / ADR-072): Simple, 1-click GitHub Issue, Feature Suggestion &
+ * In-Game Bug Diagnostics modal with system/subsystem versions and portable Debug Bundle export.
  */
 export function FeedbackIssueModal({
   isOpen,
   world,
   initialKind = 'bug',
+  initialTitle = '',
+  initialDescription = '',
   onClose,
 }: FeedbackIssueModalProps) {
   const [kind, setKind] = useState<'bug' | 'feature'>(initialKind)
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [title, setTitle] = useState(initialTitle)
+  const [description, setDescription] = useState(initialDescription)
   const [includeDiagnostics, setIncludeDiagnostics] = useState(true)
   const [includeWorldSummary, setIncludeWorldSummary] = useState(true)
   const [showPreview, setShowPreview] = useState(false)
@@ -38,8 +43,10 @@ export function FeedbackIssueModal({
   useEffect(() => {
     if (isOpen) {
       setKind(initialKind)
+      if (initialTitle) setTitle(initialTitle)
+      if (initialDescription) setDescription(initialDescription)
     }
-  }, [isOpen, initialKind])
+  }, [isOpen, initialKind, initialTitle, initialDescription])
 
   if (!isOpen) return null
 
@@ -70,18 +77,7 @@ export function FeedbackIssueModal({
   }
 
   const handleDownloadDebugBundle = () => {
-    const json = buildDebugBundleJson(includeWorldSummary ? world : null)
-    const slug = (world?.name || 'world-builder')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${slug || 'world'}-debug-bundle.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadDebugBundle(includeWorldSummary ? world : null)
     setDownloadedBundle(true)
     setTimeout(() => setDownloadedBundle(false), 4000)
   }
@@ -106,7 +102,15 @@ export function FeedbackIssueModal({
               {kind === 'bug' ? <Bug className="h-4 w-4" /> : <Lightbulb className="h-4 w-4" />}
             </span>
             <div>
-              <h2 className="text-base font-bold leading-tight">GitHub Feedback &amp; Issues</h2>
+              <h2 className="text-base font-bold leading-tight flex items-center gap-2">
+                <span>GitHub Feedback &amp; Issues</span>
+                <span
+                  data-testid="feedback-build-version-badge"
+                  className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                >
+                  {formatShortBuildBadge()}
+                </span>
+              </h2>
               <p className="text-[11px] text-muted-foreground">
                 Report a bug with diagnostics, suggest a feature, or browse GitHub
               </p>

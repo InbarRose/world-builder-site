@@ -39,7 +39,8 @@ Thumbs.db
 .idea/
 
 
-# Local exported simulation worlds & Playwright artifacts
+# Local exported simulation worlds, issue triage & Playwright artifacts
 local-exports/
+local-triage/
 frontend/playwright-report/
 frontend/test-results/
