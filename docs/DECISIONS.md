@@ -1639,3 +1639,15 @@ status: active
   2. Made Region Centroid Banners (`region-banner-${col}-${row}`) directly interactive (`role="button"`, `stopPropagation`) so clicking any region name selects and highlights every tile in that region with an amber outline ring even when a brush is armed.
   3. Added directly clickable river badges (`river-badge-${col}-${row}`) on river tiles so rivers can always be selected cleanly on click.
 - **Consequences:** Every map element (regions, rivers, settlements, sites, landmarks, natural features) is both directly clickable on the canvas and searchable via the collapsible Map Asset Inventory.
+
+## ADR-071: In-App GitHub Feedback, Pre-Filled Issue Templates & Portable Debug Bundle Diagnostics (Phase 68)
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Context:** Users requested a simple, accessible way to open GitHub, report bugs, and suggest features directly from the app — with in-game bug reports automatically attaching environment info, recent logs, and game state. Because GitHub's `/issues/new` URL parameters support pre-filled Markdown bodies but do not allow automatic file attachment via URL, a hybrid approach is required.
+- **Decision:**
+  1. Created `frontend/src/engine/diagnosticLogEngine.ts` with a lightweight global diagnostic listener (`installGlobalDiagnosticListeners()` called once in `main.tsx`) capturing up to 40 recent `console.warn`, `console.error`, `window.error`, and `unhandledrejection` entries in a rolling ring buffer.
+  2. Added `buildGitHubIssueUrl()` targeting `.github/ISSUE_TEMPLATE/bug_report.md` and `feature_request.md` with pre-filled Markdown containing user description, environment info (route, viewport, user agent), active realm summary (name, seed, stage, turns, map dimensions, codex count, last 5 turns), and recent app logs (safely capped under GitHub's URL length limit).
+  3. Added `buildDebugBundleJson(world)` to export a 1-click compact `*-debug-bundle.json` (`schema: "world-builder-debug-bundle-v1"`) combining full diagnostic logs and the compact portable world state (redundant snapshots stripped) for drag-and-drop attachment onto the GitHub issue editor, and updated `.github/ISSUE_TEMPLATE/bug_report.md` to reference it.
+  4. Created accessible `FeedbackIssueModal.tsx` (`role="dialog" aria-modal="true"`) wired into Play Studio (`⋯ More ▾` and `☰ Menu`, plus global `Escape` close) and the site-wide `Layout.tsx` Feedback header menu.
+- **Consequences:** Users can open pre-filled GitHub Bug Reports, Feature Suggestions, or the GitHub repo from anywhere in the app in 1–2 clicks, with automatic text diagnostics and a 1-click drag-and-drop Debug Bundle (`.json`) for full state reproduction. Verified with `diagnosticLogEngine.test.ts` (38/38 Vitest suites, 245/245 tests) and Playwright Test #2 (5/5 specs).

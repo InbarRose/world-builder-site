@@ -515,3 +515,8 @@ status: active
   - [x] Created `MapInventoryDrawer.tsx` (`🗺️ Inventory` toggle on MapCanvas toolbar) with live search and 6 category filters (`All`, `Regions`, `Rivers`, `Sites`, `Labels`, `Nature`) jumping directly to any tile or region.
   - [x] Made Region Centroid Banners (`region-banner-X-Y`) directly clickable with full-region amber tile highlighting (`highlightedRegionId`) and added clickable `🌊` river badges (`river-badge-X-Y`) on river tiles.
   - [x] Added unit + Playwright E2E coverage (`MapCanvas.test.tsx`, `studio-e2e-and-chaos.spec.ts`) — **37/37 Vitest suites (241/241 tests) + 5/5 Playwright Chromium specs passing**.
+
+- [x] **Phase 68: In-App GitHub Feedback, Pre-Filled Issue Templates & Portable Debug Bundle Diagnostics** *(ADR-071)*
+  - [x] Created `diagnosticLogEngine.ts` (40-entry rolling console/uncaught error buffer, pre-filled GitHub issue URL builder for `bug_report.md` & `feature_request.md`, and 1-click portable `*-debug-bundle.json` exporter) and wired `installGlobalDiagnosticListeners()` in `main.tsx`.
+  - [x] Built accessible `FeedbackIssueModal.tsx` (`role="dialog" aria-modal="true"`) wired into Play Studio (`⋯ More ▾` and `☰ Menu`) and site-wide `Layout.tsx` Feedback menu, plus updated `.github/ISSUE_TEMPLATE/bug_report.md`.
+  - [x] Added unit (`diagnosticLogEngine.test.ts`) + Playwright E2E coverage (`studio-e2e-and-chaos.spec.ts`) — **38/38 Vitest suites (245/245 tests) + 5/5 Playwright Chromium specs passing**, `0` ESLint warnings, `0` bundle warnings.

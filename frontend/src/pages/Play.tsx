@@ -40,6 +40,7 @@ import {
   Lightbulb,
   MessageSquare,
   Menu,
+  Bug,
 } from 'lucide-react'
 import {
   BotPersonalityId,
@@ -147,6 +148,7 @@ import {
 } from '../engine/turnWorkbenchEngine'
 import { SessionVaultModal } from '../components/SessionVaultModal'
 import { PreStageSetupModal } from '../components/PreStageSetupModal'
+import { FeedbackIssueModal } from '../components/FeedbackIssueModal'
 import {
   createWorldCheckpoint,
   saveWorldCheckpoint,
@@ -328,6 +330,7 @@ export function Play() {
   const [showPreStageModal, setShowPreStageModal] = useState(false)
   const [showNewGameCeremonyModal, setShowNewGameCeremonyModal] = useState(false)
   const [showCommandPalette, setShowCommandPalette] = useState(false)
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false)
   const [showShortcutsModal, setShowShortcutsModal] = useState(false)
   const [isDraftingWorkshop, setIsDraftingWorkshop] = useState(false)
   const [showCampaignHooksModal, setShowCampaignHooksModal] = useState(false)
@@ -655,6 +658,7 @@ export function Play() {
       setShowEpochCeremonyModal(false)
       setShowPreStageModal(false)
       setShowCommandPalette(false)
+      setShowFeedbackModal(false)
     }
     window.addEventListener('keydown', handleGlobalEscape)
     return () => window.removeEventListener('keydown', handleGlobalEscape)
@@ -2346,6 +2350,19 @@ export function Play() {
                     <MapIcon className="h-3.5 w-3.5" />
                     <span>World Atlas</span>
                   </Link>
+                  <div className="border-t border-border/60 my-1" />
+                  <button
+                    type="button"
+                    data-testid="site-menu-feedback-btn"
+                    onClick={() => {
+                      setShowSiteMenu(false)
+                      setShowFeedbackModal(true)
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-accent flex items-center gap-2 font-medium text-rose-600 dark:text-rose-400"
+                  >
+                    <Bug className="h-3.5 w-3.5" />
+                    <span>Report Bug &amp; Feedback</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -2666,6 +2683,19 @@ export function Play() {
                         <span>Command Palette</span>
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">Ctrl+K</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="more-open-feedback-btn"
+                      aria-label="Report Bug or Suggest Feature on GitHub"
+                      onClick={() => {
+                        setShowFeedbackModal(true)
+                        setShowMoreToolsMenu(false)
+                      }}
+                      className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-accent flex items-center gap-2 font-medium text-rose-600 dark:text-rose-400"
+                    >
+                      <Bug className="h-3.5 w-3.5" />
+                      <span>GitHub Feedback &amp; Bug Report</span>
                     </button>
                   </div>
 
@@ -6688,6 +6718,13 @@ export function Play() {
       <KeyboardShortcutsModal
         isOpen={showShortcutsModal}
         onClose={() => setShowShortcutsModal(false)}
+      />
+
+      {/* GitHub Feedback, Feature Suggestions & Bug Diagnostics Modal (Phase 68 · ADR-071) */}
+      <FeedbackIssueModal
+        isOpen={showFeedbackModal}
+        world={world}
+        onClose={() => setShowFeedbackModal(false)}
       />
       </div>
     </div>
