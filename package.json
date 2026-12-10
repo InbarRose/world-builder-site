@@ -8,6 +8,7 @@
     "preview": "npm --prefix frontend run preview",
     "test": "npm --prefix frontend run test",
     "test:ci": "npm --prefix frontend run test:ci",
-    "lint": "npm --prefix frontend run lint"
+    "lint": "npm --prefix frontend run lint",
+    "issues:fetch": "node scripts/fetch-github-issues.mjs"
   }
 }

@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AppErrorBoundary } from './components/AppErrorBoundary'
+import { RuntimeErrorToast } from './components/RuntimeErrorToast'
 
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })))
 const Rules = lazy(() => import('./pages/Rules').then((m) => ({ default: m.Rules })))
@@ -29,6 +30,7 @@ function App() {
           </Routes>
         </Suspense>
       </Layout>
+      <RuntimeErrorToast />
     </AppErrorBoundary>
   )
 }

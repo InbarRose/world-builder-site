@@ -520,3 +520,9 @@ status: active
   - [x] Created `diagnosticLogEngine.ts` (40-entry rolling console/uncaught error buffer, pre-filled GitHub issue URL builder for `bug_report.md` & `feature_request.md`, and 1-click portable `*-debug-bundle.json` exporter) and wired `installGlobalDiagnosticListeners()` in `main.tsx`.
   - [x] Built accessible `FeedbackIssueModal.tsx` (`role="dialog" aria-modal="true"`) wired into Play Studio (`⋯ More ▾` and `☰ Menu`) and site-wide `Layout.tsx` Feedback menu, plus updated `.github/ISSUE_TEMPLATE/bug_report.md`.
   - [x] Added unit (`diagnosticLogEngine.test.ts`) + Playwright E2E coverage (`studio-e2e-and-chaos.spec.ts`) — **38/38 Vitest suites (245/245 tests) + 5/5 Playwright Chromium specs passing**, `0` ESLint warnings, `0` bundle warnings.
+
+- [x] **Phase 69: Build & Subsystem Version Manifest, Crash & Runtime Error Reporting, and Contributor / Issue-Triage Tooling** *(ADR-072)*
+  - [x] Created `versionManifest.ts` + Vite build-time injection (`__APP_VERSION__`, `__GIT_COMMIT__`, `__GIT_BRANCH__`, `__BUILD_TIMESTAMP__`) tracking 8 subsystems, attached automatically to all bug reports & Debug Bundles.
+  - [x] Upgraded `AppErrorBoundary.tsx` with 1-click **Report Crash on GitHub** + **Download Debug Bundle (.json)**, and added global `RuntimeErrorToast.tsx` for proactive uncaught-error bug reporting.
+  - [x] Added `CONTRIBUTING.md`, `docs/TESTER_GUIDE.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and `scripts/fetch-github-issues.mjs` (`npm run issues:fetch`) downloading GitHub issues + screenshots/attachments into git-ignored `local-triage/issues/`.
+  - [x] Verified **38/38 Vitest suites (246/246 tests) + 5/5 Playwright Chromium specs passing**, `0` ESLint warnings, `0` bundle warnings.

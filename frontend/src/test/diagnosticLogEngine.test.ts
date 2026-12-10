@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   GITHUB_REPO_URL,
   MAX_DIAGNOSTIC_LOGS,
@@ -8,8 +8,14 @@ import {
   clearDiagnosticLogs,
   getDiagnosticLogs,
   pushDiagnosticLog,
+  subscribeDiagnosticErrors,
 } from '../engine/diagnosticLogEngine'
+import {
+  formatShortBuildBadge,
+  getSystemVersionManifest,
+} from '../engine/versionManifest'
 import { createNewWorld } from '../engine/storageService'
+import { CURRENT_SCHEMA_VERSION } from '../engine/types'
 
 describe('diagnosticLogEngine (Phase 68 · ADR-071)', () => {
   beforeEach(() => {
@@ -108,5 +114,31 @@ describe('diagnosticLogEngine (Phase 68 · ADR-071)', () => {
     expect(parsed.diagnosticLogs[0].message).toBe('Low storage warning')
     expect(parsed.world?.name).toBe('Bundle Export Realm')
     expect(parsed.world?.snapshots).toEqual([])
+  })
+
+  it('includes system & subsystem version manifest in markdown and debug bundle and notifies uncaught error subscribers', () => {
+    const manifest = getSystemVersionManifest()
+    expect(manifest.subsystems.worldSchema).toBe(CURRENT_SCHEMA_VERSION)
+    expect(formatShortBuildBadge(manifest)).toContain(`v${manifest.appVersion}`)
+
+    const md = buildDiagnosticMarkdown({ includeWorldSummary: false, maxLogs: 5 })
+    expect(md).toContain('### System & Subsystem Versions')
+    expect(md).toContain(`Play Studio \`${manifest.subsystems.playStudio}\``)
+    expect(md).toContain(`Map Engine \`${manifest.subsystems.mapEngine}\``)
+
+    const bundle = JSON.parse(buildDebugBundleJson(null)) as {
+      versions: { appVersion: string; subsystems: { mapEngine: string; worldSchema: number } }
+    }
+    expect(bundle.versions.appVersion).toBe(manifest.appVersion)
+    expect(bundle.versions.subsystems.mapEngine).toBe(manifest.subsystems.mapEngine)
+
+    const onUncaught = vi.fn()
+    const unsubscribe = subscribeDiagnosticErrors(onUncaught)
+    pushDiagnosticLog('warn', 'Non-fatal warning')
+    expect(onUncaught).not.toHaveBeenCalled()
+    pushDiagnosticLog('uncaught', 'Boom: test uncaught exception')
+    expect(onUncaught).toHaveBeenCalledTimes(1)
+    expect(onUncaught.mock.calls[0][0].message).toBe('Boom: test uncaught exception')
+    unsubscribe()
   })
 })
