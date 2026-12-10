@@ -22,6 +22,7 @@ import { VisualStyleMode, WorldState } from '../engine/types'
 import { getActiveWorld } from '../engine/storageService'
 import { STAGES } from '../engine/deckEngine'
 import { isSoundEnabled, toggleSound } from '../engine/soundEngine'
+import { FeedbackIssueModal } from './FeedbackIssueModal'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -67,6 +68,7 @@ export function Layout({ children }: LayoutProps) {
   const [activeWorld, setActiveWorld] = useState<WorldState | null>(null)
   const [starCount, setStarCount] = useState<number | null>(null)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [feedbackModalKind, setFeedbackModalKind] = useState<'bug' | 'feature' | null>(null)
   const feedbackRef = useRef<HTMLDivElement>(null)
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled())
 
@@ -323,32 +325,34 @@ export function Layout({ children }: LayoutProps) {
                     <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border/60">
                       GitHub Issues & Ideas
                     </div>
-                    <a
-                      href={BUG_REPORT_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setFeedbackOpen(false)}
-                      className="flex items-center justify-between px-3 py-2 hover:bg-accent text-foreground transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFeedbackOpen(false)
+                        setFeedbackModalKind('bug')
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-accent text-foreground transition-colors text-left"
                     >
                       <span className="flex items-center gap-2">
                         <Bug className="h-3.5 w-3.5 text-rose-500" />
                         <span>Report a Bug</span>
                       </span>
-                      <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                    </a>
-                    <a
-                      href={FEATURE_REQUEST_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setFeedbackOpen(false)}
-                      className="flex items-center justify-between px-3 py-2 hover:bg-accent text-foreground transition-colors"
+                      <span className="text-[10px] text-muted-foreground">+ Logs</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFeedbackOpen(false)
+                        setFeedbackModalKind('feature')
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-accent text-foreground transition-colors text-left"
                     >
                       <span className="flex items-center gap-2">
                         <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
                         <span>Suggest a Feature</span>
                       </span>
                       <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                    </a>
+                    </button>
                     <a
                       href={ISSUES_URL}
                       target="_blank"
@@ -412,6 +416,13 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+
+      <FeedbackIssueModal
+        isOpen={feedbackModalKind !== null}
+        world={activeWorld}
+        initialKind={feedbackModalKind ?? 'bug'}
+        onClose={() => setFeedbackModalKind(null)}
+      />
     </div>
   )
 }

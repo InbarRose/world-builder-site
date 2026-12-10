@@ -230,6 +230,17 @@ test.describe('Phase 58: Static LLM-Free Playwright E2E, Acceptance, Menu Audit 
       }
     }
 
+    // 2b. Verify GitHub Feedback & Bug Diagnostics modal opens from ⋯ More ▾ with pre-filled URL
+    await moreBtn.click()
+    await expect(page.getByTestId('more-open-feedback-btn')).toBeVisible({ timeout: 3000 })
+    await page.getByTestId('more-open-feedback-btn').click()
+    await expect(page.getByTestId('feedback-issue-modal')).toBeVisible({ timeout: 3000 })
+    const issueHref = await page.getByTestId('open-github-issue-link').getAttribute('href')
+    expect(issueHref).toContain('https://github.com/InbarRose/world-builder-site/issues/new?')
+    expect(issueHref).toContain('template=bug_report.md')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('feedback-issue-modal')).toHaveCount(0)
+
     // 3. Open Deck & Draw Full View via ⋯ More ▾, draw a card, and exercise Card Options ▾ -> Redraw
     await moreBtn.click()
     await page.getByTestId('more-open-deck-view-btn').click()
